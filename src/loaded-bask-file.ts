@@ -1,6 +1,6 @@
 import { err } from "ts-explicit-errors"
 
-import type { BaskFile } from "#bask-file/bask-file.ts"
+import type { BaskFile } from "#bask-file.ts"
 
 let loadedBaskFile: BaskFile | undefined
 

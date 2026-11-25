@@ -1,7 +1,7 @@
 import type { Result } from "ts-explicit-errors"
 import { isErr } from "ts-explicit-errors"
 
-import { loadBaskFile } from "#bask-file/bask-file.ts"
+import { loadBaskFile } from "#bask-file.ts"
 import type { TaskIndex } from "#bask-file/task-index.ts"
 import { anyTaskName, toBaskParser, toTaskNameParser } from "#cli/bask-parser.ts"
 import { printBaskHelp, printTaskHelp } from "#cli/help.ts"

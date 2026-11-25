@@ -1,8 +1,8 @@
 import { formatUsage } from "@optique/core/usage"
 
 import type { TaskIndex } from "#bask-file/task-index.ts"
-import { toTaskParser } from "#cli/task-parser.ts"
 import type { TaskParser } from "#cli/task-parser.ts"
+import { toTaskParser } from "#cli/task-parser.ts"
 import { getLoadedBaskFile } from "#loaded-bask-file.ts"
 import { task } from "#task.ts"
 

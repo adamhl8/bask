@@ -1,8 +1,8 @@
 import bun from "bun"
 
 import type { ShellConfig } from "#config.ts"
-import { ShellCommand } from "#shell/command.ts"
 import type { ShellEnv } from "#shell/command.ts"
+import { ShellCommand } from "#shell/command.ts"
 
 /** A value interpolated into a command. `{ raw }` goes in as written, and an array's items become separate words. */
 export type ShellValue = string | number | { raw: string } | readonly ShellValue[]

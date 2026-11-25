@@ -1,7 +1,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 
-import { copyFixture, minimalEnv, packPackage } from "@adamhl8/configs/test"
+import { copyFixture, minimalEnv } from "@adamhl8/configs/test"
 import bun from "bun"
 import { attempt, getContext, isErr, messageChain } from "ts-explicit-errors"
 
@@ -18,17 +18,14 @@ interface ProjectOptions {
   baskFile?: string
 }
 
-/** Copies the fixture into a temp dir, installs the packed bask, and returns the dir and a shell bound to it. */
+/** Copies the fixture into a temp dir with the packed bask installed, and returns the dir and a shell bound to it. */
 export const createProject = async ({ baskFile }: ProjectOptions = {}) => {
-  const tarball = await packPackage(ROOT)
-  const { dir, run } = await copyFixture(FIXTURE, { shell: { env: minimalEnv() } })
+  const { dir, run } = await copyFixture(FIXTURE, { packageRoot: ROOT, shell: { env: minimalEnv() } })
   if (baskFile !== undefined) {
     const source = path.join(BASK_FILES, baskFile)
     const isFolder = (await fs.stat(source)).isDirectory()
     await fs.cp(source, isFolder ? dir : path.join(dir, "bask.ts"), { recursive: true })
   }
-
-  await run`bun add -d ${tarball}`
 
   return { dir, run }
 }

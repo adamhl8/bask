@@ -184,10 +184,12 @@ export class ShellCommand implements PromiseLike<CommandOutput> {
     onfulfilled?: ((value: CommandOutput) => TResult1 | PromiseLike<TResult1>) | null,
     onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
   ) {
+    // oxlint-disable-next-line promise/prefer-catch - forward both handlers so `onrejected` doesn't catch errors from `onfulfilled`
     return this.#output().then(onfulfilled, onrejected)
   }
 
   public async catch<TResult = never>(onrejected?: ((reason: unknown) => TResult | PromiseLike<TResult>) | null) {
+    // oxlint-disable-next-line promise/prefer-catch - the rule's fix makes this method call itself forever
     return this.then(undefined, onrejected)
   }
 

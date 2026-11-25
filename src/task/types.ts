@@ -1,4 +1,4 @@
-import type { Shell } from "#shell/shell.ts"
+import type { Shell } from "#shell.ts"
 import type { ArgValues, NoArgs, TaskArgs } from "#task/args.ts"
 
 export interface Task<A extends TaskArgs = NoArgs> {

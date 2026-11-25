@@ -2,8 +2,8 @@ import { object } from "@optique/core/constructs"
 import { commandLine, message } from "@optique/core/message"
 import { optional, withDefault } from "@optique/core/modifiers"
 import { argument, flag } from "@optique/core/primitives"
-import { string } from "@optique/core/valueparser"
 import type { ValueParser } from "@optique/core/valueparser"
+import { string } from "@optique/core/valueparser"
 
 import type { TaskIndex } from "#bask-file/task-index.ts"
 

@@ -8,10 +8,10 @@ import { string } from "@optique/core/valueparser"
 import type { Result } from "ts-explicit-errors"
 import { attempt, err, isErr } from "ts-explicit-errors"
 
-import { joinBaskFileErrors } from "#bask-file/bask-file.ts"
+import { joinBaskFileErrors } from "#bask-file.ts"
 import type { TaskIndex } from "#bask-file/task-index.ts"
-import { toEmptyArgs } from "#task/args.ts"
 import type { ArgValue, ParsedTaskArgs, TaskArg, TaskArgOptions } from "#task/args.ts"
+import { toEmptyArgs } from "#task/args.ts"
 import { toKebabCase } from "#utils.ts"
 
 export type TaskParser = Parser<"sync", ParsedTaskArgs>
