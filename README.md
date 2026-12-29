@@ -82,6 +82,11 @@ Run `bask` with no task name to run the default export (`build` above).
 bask # runs `build`
 ```
 
+You can also run `bask` from a subfolder. If the current folder has no `bask.ts`, bask uses the nearest one in a parent folder, and runs as if you had started it there:
+
+- Relative paths start from the folder with `bask.ts`, including the ones you pass as task args.
+- Bun loads the `.env` and `bunfig.toml` in that folder. If the subfolder has its own `.env`, its values win.
+
 Run `bask --list` to list available tasks:
 
 ```
@@ -392,7 +397,7 @@ Awaiting a command gives `{ exitCode, stdout, stderr }`. `stdout` and `stderr` h
 The following methods can be used on the `sh` instance _or_ on each command. To set them for every shell, see [Project-wide shell settings](#project-wide-shell-settings).
 
 - `.cwd()` - Changes the working directory
-  - Relative paths resolve from the directory you ran `bask` in, not from the `sh` instance's cwd
+  - Relative paths resolve from the folder with `bask.ts`, not from the `sh` instance's cwd
 - `.env()` - Adds environment variables on top of `process.env`: `.env({ DEBUG: "1" })`
   - Set a variable to `undefined` to remove it: `.env({ DEBUG: undefined })`
   - Commands use `process.env` as it was when `bask.ts` finished loading, so later changes to it don't reach them
@@ -520,7 +525,7 @@ If the arguments are invalid, including an unknown task, bask prints the usage a
 **Exit codes:**
 
 - `0`: The task succeeded
-- `1`: There's no `bask.ts`, or it has a problem (e.g. a task exported twice)
+- `1`: There's no `bask.ts` in the current folder or its parents, or it has a problem (e.g. a task exported twice)
 - `2`: The arguments are invalid, including an unknown task or the task's args
 - A task can set `process.exitCode` to make bask exit with that code without reporting an error. The code belongs to the
   process, so a task that another task calls can set it too.

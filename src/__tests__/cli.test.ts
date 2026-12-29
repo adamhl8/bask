@@ -6,6 +6,7 @@ import { makeTempDir, minimalEnv } from "@adamhl8/configs/test"
 import bun from "bun"
 
 import { createProject } from "#__tests__/utils.ts"
+import packageJson from "#package.json" with { type: "json" }
 
 setDefaultTimeout(30_000)
 
@@ -276,6 +277,108 @@ describe("the project's own install", () => {
   })
 })
 
+describe("a bask.ts in a parent folder", () => {
+  it.each(["bask", "bunx bask"])(
+    "should run in the folder with bask.ts when started from a subfolder with `%s`",
+    async (command) => {
+      const { dir, run } = await createProject({ baskFile: "subfolder" })
+      const realDir = await fs.realpath(dir)
+      const packageDir = path.join(realDir, "packages/a")
+
+      const { stdout } = await run`${{ raw: command }} where`.cwd(packageDir)
+
+      expect(stdout).toBe(`${realDir}\n${realDir}`)
+    },
+  )
+
+  it("should run in the folder with bask.ts when started from another install", async () => {
+    const { dir } = await createProject({ baskFile: "subfolder" })
+    const { dir: otherDir, run } = await createProject()
+    const realDir = await fs.realpath(dir)
+    const packageDir = path.join(realDir, "packages/a")
+
+    const { stdout } = await run`${path.join(otherDir, "node_modules/.bin/bask")} where`.cwd(packageDir)
+
+    expect(stdout).toBe(`${realDir}\n${realDir}`)
+  })
+
+  it("should load the bunfig.toml next to bask.ts", async () => {
+    const { dir, run } = await createProject({ baskFile: "subfolder" })
+
+    const { stdout } = await run`bask preloaded`.cwd(path.join(dir, "packages/a"))
+
+    expect(stdout).toBe(await fs.realpath(dir))
+  })
+
+  it("should pass task args", async () => {
+    const { dir, run } = await createProject({ baskFile: "subfolder" })
+
+    const { stdout } = await run`bask test -w -- --flag "two words"`.cwd(path.join(dir, "packages/a"))
+
+    expect(stdout).toBe("ran test watch=true positionals=--flag,two words")
+  })
+
+  it("should exit with the failed command's exit code", async () => {
+    const { dir, run } = await createProject({ baskFile: "subfolder" })
+
+    const { stderr, exitCode } = await run`bask fail`.cwd(path.join(dir, "packages/a")).nothrow()
+
+    expect(exitCode).toBe(3)
+    expect(stderr).toBe("exit 3\nerror: task 'fail' failed with exit code 3")
+  })
+
+  it("should run the nearest bask.ts with the copy of bask installed in a parent folder", async () => {
+    const { dir } = await createProject()
+    const { dir: otherDir, run } = await createProject()
+    const packageDir = path.join(dir, "packages/a")
+    await bun.write(path.join(packageDir, "bask.ts"), STANDALONE_BASK_FILE)
+    // Mark the project's copy, because the other copy would print the same output from the task.
+    await fs.appendFile(path.join(dir, "node_modules/@adamhl8/bask/dist/cli.js"), '\nconsole.log("project copy")\n')
+
+    const { stdout } = await run`${path.join(otherDir, "node_modules/.bin/bask")}`.cwd(packageDir)
+
+    expect(stdout).toBe("ran default\nproject copy")
+  })
+
+  it("should skip a folder named bask.ts", async () => {
+    const { dir, run } = await createProject({ baskFile: "subfolder" })
+    const packageDir = path.join(dir, "packages/a")
+    await fs.mkdir(path.join(packageDir, "bask.ts"))
+
+    const { stdout } = await run`bask test`.cwd(packageDir)
+
+    expect(stdout).toBe("ran test watch=false positionals=")
+  })
+
+  it("should finish when Bun's own --cwd flag names the subfolder", async () => {
+    const { dir } = await createProject({ baskFile: "subfolder" })
+
+    const subprocess = bun.spawn(
+      ["bun", "--cwd", "packages/a", path.join(dir, "node_modules/@adamhl8/bask/dist/cli.js"), "test"],
+      // Set a timeout because a restart that goes back to the subfolder never ends.
+      { cwd: dir, env: minimalEnv(), stdout: "pipe", timeout: 10_000 },
+    )
+    const [exitCode, stdout] = await Promise.all([subprocess.exited, subprocess.stdout.text()])
+
+    expect(exitCode).toBe(0)
+    expect(stdout).toBe("ran test watch=false positionals=\n")
+  })
+
+  it("should name the folder bask was run in when no parent has a bask.ts", async () => {
+    const { dir, run } = await createProject()
+    const nestedDir = path.join(await makeTempDir(), "packages/a")
+    await fs.mkdir(nestedDir, { recursive: true })
+    const baskBin = path.join(dir, "node_modules/.bin/bask")
+
+    const { stderr, exitCode } = await run`${baskBin} build`.cwd(nestedDir).nothrow()
+    const { stdout: version } = await run`${baskBin} --version`.cwd(nestedDir)
+
+    expect(exitCode).toBe(1)
+    expect(stderr).toBe(`error: no bask.ts in ${await fs.realpath(nestedDir)}`)
+    expect(version).toBe(packageJson.version)
+  })
+})
+
 describe("command output", () => {
   it("should print each command before its output", async () => {
     const { run } = await createProject({ baskFile: "shell.ts" })
@@ -350,7 +453,7 @@ describe("the package's types", () => {
 })
 
 describe("the command environment", () => {
-  it("should resolve a relative cwd from where bask runs", async () => {
+  it("should resolve a relative cwd from the folder with bask.ts", async () => {
     const { dir, run } = await createProject({ baskFile: "shell.ts" })
     // Compare against the real path because macOS reports the temp dir under /private.
     const realDir = await fs.realpath(dir)
@@ -360,7 +463,7 @@ describe("the command environment", () => {
     expect(stdout).toBe(`${realDir}/sub\n${realDir}/sub/inner\n${realDir}`)
   })
 
-  it("should find commands in node_modules/.bin of the current folder and its parents, nearest first", async () => {
+  it("should find commands in node_modules/.bin of the folder with bask.ts and its parents, nearest first", async () => {
     const { dir, run } = await createProject({ baskFile: "bin-path" })
     const nested = path.join(dir, "nested")
     await writeBin(dir, "outer", echoScript("outer"))
