@@ -1,3 +1,23 @@
+## [0.10.0](https://github.com/adamhl8/bask/compare/v0.9.0..v0.10.0) - 2026-12-29
+
+### 🚀 Features
+
+- run from the nearest bask.ts in a parent folder ([a382eff](https://github.com/adamhl8/bask/commit/a382eff950281d4dc1a8daefdf66110411273ca3) by @adamhl8)
+
+### 🐛 Bug Fixes
+
+- don't crash when a bask.ts can't be checked ([59592cd](https://github.com/adamhl8/bask/commit/59592cdc0b5215cf13a0bb8ba4664c0253fc94f1) by @adamhl8)
+
+### 🚜 Refactor
+
+- share the code that walks up the folders ([d31f8b3](https://github.com/adamhl8/bask/commit/d31f8b31e3067c0f20f01a92c678c78eb7d56b9e) by @adamhl8)
+
+### ⚙️ Miscellaneous Tasks
+
+- _(deps)_ update dependencies ([887fa39](https://github.com/adamhl8/bask/commit/887fa395543ac7207cae402b594282439bfffa47) by @adamhl8)
+
+- _(deps)_ update dependencies ([9df15df](https://github.com/adamhl8/bask/commit/9df15dfa53d18a6a020b143d02a13e464081757a) by @adamhl8)
+
 ## [0.9.0](https://github.com/adamhl8/bask/compare/v0.8.0..v0.9.0) - 2026-11-20
 
 ### 🚀 Features
