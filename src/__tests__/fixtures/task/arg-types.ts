@@ -44,7 +44,7 @@ wrapped.after(({ args }) => {
 })
 
 typed.wrap({}, ({ args }) => {
-  // Use brackets because `noPropertyAccessFromIndexSignature` rejects `args.nope` even on a loose type.
   // @ts-expect-error `nope` isn't a declared arg, even when `wrap` adds none
+  // oxlint-disable-next-line typescript/dot-notation - `noPropertyAccessFromIndexSignature` rejects `args.nope` even on a loose type
   console.log(args["nope"])
 })
