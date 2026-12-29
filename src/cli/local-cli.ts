@@ -4,6 +4,8 @@ import path from "node:path"
 import bun from "bun"
 import { attempt, isErr } from "ts-explicit-errors"
 
+import { getDirAndParents } from "#utils.ts"
+
 /** The project's own copy of bask's CLI. */
 export interface LocalCli {
   cliPath: string
@@ -13,11 +15,8 @@ export interface LocalCli {
 
 // Treat a copy as installed only when a `node_modules` is up the tree.
 // Without one, Bun resolves a package by installing it from the registry.
-const hasNodeModules = (dir: string): boolean => {
-  if (fs.existsSync(path.join(dir, "node_modules"))) return true
-  const parentDir = path.dirname(dir)
-  return parentDir !== dir && hasNodeModules(parentDir)
-}
+const hasNodeModules = (cwd: string) =>
+  getDirAndParents(cwd).some((dir) => fs.existsSync(path.join(dir, "node_modules")))
 
 /**
  * Finds the bask CLI installed in the project at `cwd`, or `undefined` when there isn't one. `runningCliPath` is the
