@@ -3,8 +3,10 @@ import path from "node:path"
 
 import { getDirAndParents } from "#utils.ts"
 
-export const findBaskDir = (cwd: string) =>
-  getDirAndParents(cwd).find((dir) => fs.statSync(path.join(dir, "bask.ts"), { throwIfNoEntry: false })?.isFile())
+// Check `existsSync` first, because `statSync` throws when it can't check a path, such as in a locked folder.
+const isFile = (filePath: string) => fs.existsSync(filePath) && fs.statSync(filePath).isFile()
+
+export const findBaskDir = (cwd: string) => getDirAndParents(cwd).find((dir) => isFile(path.join(dir, "bask.ts")))
 
 /** Restarts bask in `dir` by replacing this process, so Bun loads the `.env` and `bunfig.toml` there. */
 export const restartInDir = (dir: string): never => {

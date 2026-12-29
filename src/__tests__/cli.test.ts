@@ -377,6 +377,19 @@ describe("a bask.ts in a parent folder", () => {
     expect(stderr).toBe(`error: no bask.ts in ${await fs.realpath(nestedDir)}`)
     expect(version).toBe(packageJson.version)
   })
+
+  it("should treat a bask.ts that links to itself as missing", async () => {
+    const { dir, run } = await createProject()
+    const parentDir = await makeTempDir()
+    const nestedDir = path.join(parentDir, "packages/a")
+    await fs.mkdir(nestedDir, { recursive: true })
+    await fs.symlink("bask.ts", path.join(parentDir, "bask.ts"))
+
+    const { stderr, exitCode } = await run`${path.join(dir, "node_modules/.bin/bask")} build`.cwd(nestedDir).nothrow()
+
+    expect(exitCode).toBe(1)
+    expect(stderr).toBe(`error: no bask.ts in ${await fs.realpath(nestedDir)}`)
+  })
 })
 
 describe("command output", () => {
